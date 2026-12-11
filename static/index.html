@@ -5,4 +5,20 @@
 <div class="grid">
 <label>الصدر<input id="bust" type="number" value="96"></label><label>الوسط<input id="waist" type="number" value="78"></label><label>الأرداف<input id="hip" type="number" value="102"></label><label>عرض الكتف<input id="shoulder" type="number" value="38"></label><label>طول القطعة<input id="length" type="number" value="100"></label><label>طول الكم<input id="sleeve" type="number" value="58"></label><label>طول الحجر الداخلي<input id="inseam" type="number" value="75"></label><label>محيط العضد<input id="bicep" type="number" value="32"></label><label>محيط الرسغ<input id="wrist" type="number" value="18"></label><label>عرض أسفل الرجل<input id="hem" type="number" value="22"></label><label>طول الجزء العلوي<input id="bodice" type="number" value="42"></label><label>الراحة المضافة<input id="ease" type="number" value="8"></label><label>بدل الخياطة<input id="seam" type="number" value="1" step=".1"></label></div>
 <button id="generate" disabled>إنشاء وتنزيل SVG</button></section>
+
+<section class="panel" id="redrawPanel">
+<h2>3. إعادة رسم صورة باترون إلى SVG كما هي</h2>
+<p>ارفعي صورة الباترون، ثم اضغطي على نقطتين في الصورة بينهما طول معروف. سيحوّل البرنامج الخطوط والكتابات والعلامات الظاهرة إلى مسارات SVG متجهة ويحافظ على نسب الصورة.</p>
+<label>صورة الباترون (JPG / PNG / WEBP)<input id="patternPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div class="calibration-tools">
+  <label>الطول الحقيقي بين النقطتين (سم)<input id="knownLength" type="number" min="0.1" step="0.1" value="10"></label>
+  <label>قيمة التباين (0 = تلقائي)<input id="traceThreshold" type="number" min="0" max="255" value="0"></label>
+  <label>تجاهل النقاط الأصغر من (بكسل²)<input id="traceMinArea" type="number" min="0" step="0.5" value="2"></label>
+</div>
+<label class="checkline"><input id="traceInvert" type="checkbox"> عكس الألوان (لو الخطوط فاتحة على خلفية غامقة)</label>
+<div class="trace-preview-wrap"><canvas id="traceCanvas" aria-label="معاينة صورة الباترون. اضغطي لتحديد نقطتي القياس"></canvas></div>
+<p id="calibrationStatus">ارفعي الصورة ثم اختاري نقطتين على بُعد معروف، مثل خط قياس 20 سم في الباترون.</p>
+<div class="button-row"><button id="undoCalibration" type="button" disabled>مسح نقط القياس</button><button id="tracePattern" type="button" disabled>إعادة الرسم وتنزيل SVG</button></div>
+<p class="warning">هذه الخاصية تنقل العلامات المرئية إلى SVG بصريًا، بما فيها الكتابة والخطوط. لا تستنتج أجزاء مخفية ولا تحول تلقائيًا حدود الحبر إلى خطوط مركزية CAD. استخدمي صورة مستقيمة من أعلى وراجعي القياس في CorelDRAW قبل القص.</p>
+</section>
 <p class="warning">هذه نسخة تأسيسية لمحرك متعدد العائلات وليست باترون إنتاجي مضمون. بعض التفاصيل المتخصصة مثل الكورسيه المحكم، الياقات المعقدة، البطانة، الكسرات الموزونة والتدريج بين المقاسات تحتاج وحدات هندسية إضافية واختبار عينة.</p></main><script src="/static/app.js"></script></body></html>

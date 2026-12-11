@@ -1,12 +1,24 @@
-# AI Pattern Studio – multi-family starter
+# AI Pattern Studio — geometry correction build
 
-This is a starter implementation with automatic image classification and basic parametric blocks for several garment families.
+This build fixes a critical unit bug in the previous SVG exporter: pattern coordinates and seam allowance are drafted in centimetres, then converted to millimetres only when writing SVG. Earlier builds mixed centimetres and millimetres, producing e.g. 120 mm long pieces for a 120 cm garment.
+
+It also replaces the identical skirt/abaya outlines with separate drafting functions:
+- Abaya: separate front and back panels with different neck depths, shoulder/armhole shaping, front opening edge, flare, and a shaped sleeve cap.
+- Skirt: separate front/back half patterns, waist/hip shaping, back darts, optional pleat marks inferred from AI silhouette text, and A-line/flare inference.
+- Trousers: separate front/back leg geometry with different crotch extensions.
+- Basic bodice families: front/back with different necklines and dart construction lines.
 
 ## Deploy
-- Upload all files while preserving the `static/` folder.
-- Set `GEMINI_API_KEY` in the hosting provider's secret/environment variables.
-- Optional: set `GEMINI_MODEL` to a currently supported Gemini vision model.
-- Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
+Keep the repository root structure. Ensure `static/` exists and contains `index.html`, `app.js`, and `style.css`. Railway start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`.
+
+Environment variable: `GEMINI_API_KEY`. Optional: `GEMINI_MODEL` (defaults to `gemini-2.5-flash`).
 
 ## Important limitations
-This is not a production-validated pattern drafting system. The current block geometries are simplified foundations. The requested seam allowance is represented as a basic visual guide and is not a true contour-normal offset on complex curves. Specialized pattern engineering, fit validation, nested grading, PDF tiling, and physical toile tests are still required. Never cut final fabric from an untested draft.
+This is an improved parametric draft engine, not a certified industrial pattern CAD system. Image-only analysis cannot recover hidden seams, body measurements, fabric stretch/drape, or fitting ease. Enter real measurements, make a toile, measure seam lengths and test fit before cutting production fabric. SVG dimensions are 1:1 millimetres.
+
+
+## إعادة رسم صورة باترون إلى SVG
+
+ارفعي صورة واضحة، حددي نقطتين على بُعد معروف، وأدخلي المسافة بالسنتيمتر. الأداة تتبع العلامات الداكنة الظاهرة (الحدود والكتابات والأبعاد والعلامات الداخلية) كمسارات متجهية مع الحفاظ على نسب الصورة.
+
+**تنبيه:** هذه عملية تتبع بصري للصورة وليست إعادة بناء CAD؛ لا تستنتج أجزاء مخفية ولا تحول تلقائيًا حدود الحبر إلى خطوط مركزية للخياطة. استخدمي صورة مستقيمة من أعلى وراجعي القياس في CorelDRAW قبل القص.
