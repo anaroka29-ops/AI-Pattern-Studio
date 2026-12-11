@@ -1,8 +1,0 @@
-fastapi
-uvicorn[standard]
-httpx
-python-multipart
-shapely>=2.0
-
-opencv-python-headless>=4.9
-numpy>=1.26
