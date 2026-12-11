@@ -19,7 +19,7 @@ async def ask_gemini(prompt: str, image_data: str, mime: str):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise HTTPException(503, "أضيفي GEMINI_API_KEY في إعدادات الاستضافة أولاً.")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={key}"
     payload = {"contents":[{"parts":[{"text":prompt},{"inline_data":{"mime_type":mime,"data":image_data}}]}],
                "generationConfig":{"responseMimeType":"application/json","temperature":0.2}}
     async with httpx.AsyncClient(timeout=120) as client:
