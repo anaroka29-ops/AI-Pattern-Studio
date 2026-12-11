@@ -8,10 +8,10 @@
 
 <section class="panel" id="redrawPanel">
 <h2>3. إعادة رسم صورة باترون إلى SVG كما هي</h2>
-<p>ارفعي صورة الباترون، ثم اضغطي على نقطتين في الصورة بينهما طول معروف. سيحوّل البرنامج الخطوط والكتابات والعلامات الظاهرة إلى مسارات SVG متجهة ويحافظ على نسب الصورة.</p>
+<p>ارفعي صورة الباترون واكتبي أبعاد SVG النهائي بالسنتيمتر مباشرة. التتبع يعمل بحجم خفيف لتجنب تهنيج الصفحة. ويمكنك استخدام نقطتين للمعايرة بدلًا من إدخال العرض.</p>
 <label>صورة الباترون (JPG / PNG / WEBP)<input id="patternPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <div class="calibration-tools">
-  <label>الطول الحقيقي بين النقطتين (سم)<input id="knownLength" type="number" min="0.1" step="0.1" value="10"></label>
+  <label>العرض النهائي للباترون (سم)<input id="targetWidth" type="number" min="1" step="0.1" placeholder="مثلاً 80"></label><label>الارتفاع النهائي للباترون (سم)<input id="targetHeight" type="number" min="1" step="0.1" placeholder="مثلاً 120"></label><label>الطول المرجعي عند المعايرة (سم)<input id="knownLength" type="number" min="0.1" step="0.1" value="10"></label>
   <label>قيمة التباين (0 = تلقائي)<input id="traceThreshold" type="number" min="0" max="255" value="0"></label>
   <label>تجاهل النقاط الأصغر من (بكسل²)<input id="traceMinArea" type="number" min="0" step="0.5" value="2"></label>
 </div>
@@ -19,6 +19,6 @@
 <div class="trace-preview-wrap"><canvas id="traceCanvas" aria-label="معاينة صورة الباترون. اضغطي لتحديد نقطتي القياس"></canvas></div>
 <p id="calibrationStatus">ارفعي الصورة ثم اختاري نقطتين على بُعد معروف، مثل خط قياس 20 سم في الباترون.</p>
 <div class="button-row"><button id="undoCalibration" type="button" disabled>مسح نقط القياس</button><button id="tracePattern" type="button" disabled>إعادة الرسم وتنزيل SVG</button></div>
-<p class="warning">هذه الخاصية تنقل العلامات المرئية إلى SVG بصريًا، بما فيها الكتابة والخطوط. لا تستنتج أجزاء مخفية ولا تحول تلقائيًا حدود الحبر إلى خطوط مركزية CAD. استخدمي صورة مستقيمة من أعلى وراجعي القياس في CorelDRAW قبل القص.</p>
+<p class="warning">يتم الحفاظ على شكل الخطوط الظاهرة. اتركي الارتفاع فارغًا للحفاظ على نسبة الصورة. هذا تتبع بصري وليس إعادة بناء CAD تلقائية.</p>
 </section>
 <p class="warning">هذه نسخة تأسيسية لمحرك متعدد العائلات وليست باترون إنتاجي مضمون. بعض التفاصيل المتخصصة مثل الكورسيه المحكم، الياقات المعقدة، البطانة، الكسرات الموزونة والتدريج بين المقاسات تحتاج وحدات هندسية إضافية واختبار عينة.</p></main><script src="/static/app.js"></script></body></html>

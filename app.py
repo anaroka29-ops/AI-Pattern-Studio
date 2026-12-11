@@ -238,70 +238,69 @@ async def pattern(image:UploadFile=File(...),analysis:str=Form(...),
 @app.post('/api/redraw')
 async def redraw_pattern_image(
     image: UploadFile = File(...),
-    point1_x: float = Form(...), point1_y: float = Form(...),
-    point2_x: float = Form(...), point2_y: float = Form(...),
-    known_length_cm: float = Form(...),
-    threshold: int = Form(0), min_area: float = Form(2.0),
+    point1_x: Optional[float] = Form(None), point1_y: Optional[float] = Form(None),
+    point2_x: Optional[float] = Form(None), point2_y: Optional[float] = Form(None),
+    known_length_cm: Optional[float] = Form(None),
+    target_width_cm: Optional[float] = Form(None),
+    target_height_cm: Optional[float] = Form(None),
+    threshold: int = Form(0), min_area: float = Form(3.0),
     invert: bool = Form(False),
 ):
-    """Trace visible ink, lettering and marks into a calibrated vector SVG."""
     raw = await image.read()
     if not raw or len(raw) > MAX_IMAGE_BYTES:
         raise HTTPException(413, 'الصورة فارغة أو أكبر من 12MB.')
-    if known_length_cm <= 0 or known_length_cm > 1000:
-        raise HTTPException(400, 'أدخلي طولًا مرجعيًا صحيحًا بالسنتيمتر.')
-    if threshold < 0 or threshold > 255:
-        raise HTTPException(400, 'قيمة التباين يجب أن تكون بين 0 و255.')
-    if min_area < 0 or min_area > 10000:
-        raise HTTPException(400, 'قيمة إزالة النقاط الصغيرة غير صحيحة.')
     img = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise HTTPException(400, 'تعذر فتح الصورة. استخدمي JPG أو PNG أو WEBP.')
-    h, w = img.shape[:2]
-    if w < 30 or h < 30:
+    orig_h, orig_w = img.shape[:2]
+    if orig_w < 30 or orig_h < 30:
         raise HTTPException(400, 'الصورة صغيرة جدًا للتتبع.')
-    max_side = 2600
-    if max(w, h) > max_side:
-        ratio = max_side / max(w, h)
-        img = cv2.resize(img, (int(w * ratio), int(h * ratio)), interpolation=cv2.INTER_AREA)
-        h, w = img.shape[:2]
+    max_side = 1500
+    ratio = min(1.0, max_side / max(orig_w, orig_h))
+    if ratio < 1:
+        img = cv2.resize(img, (max(1, round(orig_w*ratio)), max(1, round(orig_h*ratio))), interpolation=cv2.INTER_AREA)
+    h, w = img.shape[:2]
+    if threshold < 0 or threshold > 255 or min_area < 0 or min_area > 10000:
+        raise HTTPException(400, 'إعدادات التتبع غير صحيحة.')
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    gray = cv2.GaussianBlur(gray, (3, 3), 0)
     if threshold == 0:
         _, ink = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     else:
         _, ink = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY_INV)
     if invert:
         ink = cv2.bitwise_not(ink)
-    contours, _ = cv2.findContours(ink, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
-    paths = []
+    contours, _ = cv2.findContours(ink, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    contours = [c for c in contours if cv2.contourArea(c) >= max(2.0, float(min_area))]
+    contours.sort(key=cv2.contourArea, reverse=True)
+    contours = contours[:2500]
+    paths=[]; total_points=0
     for contour in contours:
-        if abs(cv2.contourArea(contour)) < float(min_area):
-            continue
-        perimeter = cv2.arcLength(contour, True)
-        epsilon = max(0.35, min(1.2, perimeter * 0.00035))
-        approx = cv2.approxPolyDP(contour, epsilon, True).reshape(-1, 2)
-        if len(approx) < 3:
-            continue
-        paths.append('M ' + ' '.join(f'{int(pt[0])},{int(pt[1])}' for pt in approx) + ' Z')
-    if len(paths) < 3:
-        raise HTTPException(422, 'لم أجد خطوطًا كافية للتتبع. جرّبي صورة أوضح أو عدّلي قيمة التباين.')
-    ref_px = math.hypot(point2_x - point1_x, point2_y - point1_y)
-    if ref_px < 3:
-        raise HTTPException(400, 'اختاري نقطتين متباعدتين على بُعد معروف في الصورة.')
-    mm_per_px = (known_length_cm * 10.0) / ref_px
-    out_w_mm, out_h_mm = w * mm_per_px, h * mm_per_px
-    if out_w_mm > 20000 or out_h_mm > 20000:
-        raise HTTPException(400, 'المقياس الناتج كبير جدًا. راجعي نقطتي القياس والطول المرجعي.')
-    combined = ' '.join(paths)
-    svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{out_w_mm:.3f}mm" '
-        f'height="{out_h_mm:.3f}mm" viewBox="0 0 {w} {h}">'
-        f'<title>Pattern image traced to calibrated SVG</title>'
-        f'<desc>Visible image marks traced as vector contours. Reference length {known_length_cm:.3f} cm over {ref_px:.2f} pixels. Not a reconstructed CAD pattern.</desc>'
-        f'<rect width="100%" height="100%" fill="white"/>'
-        f'<path d="{combined}" fill="#111" fill-rule="evenodd" stroke="none"/>'
-        f'</svg>'
-    )
-    return Response(content=svg, media_type='image/svg+xml',
-        headers={'Content-Disposition': 'attachment; filename="pattern_image_trace_calibrated.svg"'})
+        perimeter=cv2.arcLength(contour, True)
+        approx=cv2.approxPolyDP(contour, max(0.8, perimeter*0.0008), True).reshape(-1,2)
+        if len(approx)<3: continue
+        total_points += len(approx)
+        if total_points > 100000: break
+        paths.append('M '+' '.join(f'{int(pt[0])},{int(pt[1])}' for pt in approx)+' Z')
+    if not paths:
+        raise HTTPException(422, 'لم أجد خطوطًا واضحة. زوّدي التباين أو استخدمي صورة أوضح.')
+    if target_width_cm and target_width_cm > 0:
+        out_w_mm = target_width_cm * 10.0
+        out_h_mm = target_height_cm * 10.0 if target_height_cm and target_height_cm > 0 else out_w_mm * h / w
+    else:
+        if not all(v is not None for v in (point1_x, point1_y, point2_x, point2_y, known_length_cm)):
+            raise HTTPException(400, 'أدخلي العرض النهائي بالسنتيمتر أو عايري الصورة بنقطتين وطول معروف.')
+        if known_length_cm <= 0 or known_length_cm > 1000:
+            raise HTTPException(400, 'أدخلي طولًا مرجعيًا صحيحًا بالسنتيمتر.')
+        ref_px = math.hypot(point2_x-point1_x, point2_y-point1_y) * ratio
+        if ref_px < 3: raise HTTPException(400, 'اختاري نقطتين متباعدتين.')
+        mm_per_px = known_length_cm*10.0/ref_px
+        out_w_mm, out_h_mm = orig_w*mm_per_px, orig_h*mm_per_px
+    if not (1 <= out_w_mm <= 20000 and 1 <= out_h_mm <= 20000):
+        raise HTTPException(400, 'الأبعاد المدخلة غير منطقية.')
+    combined=' '.join(paths)
+    svg=(f'<svg xmlns="http://www.w3.org/2000/svg" width="{out_w_mm:.2f}mm" height="{out_h_mm:.2f}mm" viewBox="0 0 {w} {h}">'
+         f'<title>Pattern image traced to SVG</title><desc>Fast vector trace. Output {out_w_mm/10:.2f} x {out_h_mm/10:.2f} cm.</desc>'
+         f'<rect width="100%" height="100%" fill="white"/>'
+         f'<g transform="scale({w/orig_w:.8f},{h/orig_h:.8f})"><path d="{combined}" fill="#111" fill-rule="evenodd" stroke="none"/></g></svg>')
+    return Response(svg, media_type='image/svg+xml',
+        headers={'Content-Disposition':'attachment; filename="pattern_redraw_dimensioned.svg"'})
