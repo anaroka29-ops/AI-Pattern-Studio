@@ -1,12 +1,12 @@
-# AI Pattern Studio — Web starter
+# AI Pattern Studio – multi-family starter
 
-واجهة ويب ترفع صورة، تحلل تفاصيل القطعة، ثم تطلب من نموذج رؤية إنشاء مسودة قطع باترون SVG.
+This is a starter implementation with automatic image classification and basic parametric blocks for several garment families.
 
-## تشغيل ونشر
-- ارفع محتويات المشروع إلى مستودع Git.
-- أنشئ Web Service على Render واختر هذا المستودع؛ ملف `render.yaml` يحدد أوامر البناء والتشغيل.
-- أضف `GEMINI_API_KEY` في Environment من لوحة الاستضافة. لا تضع المفتاح في ملفات الواجهة أو Git.
-- `AI_PROVIDER=gemini` افتراضي. لاستخدام OpenAI بدلاً منه، غيّرها إلى `openai` وأضف `OPENAI_API_KEY` (ويمكن ضبط `OPENAI_MODEL`).
+## Deploy
+- Upload all files while preserving the `static/` folder.
+- Set `GEMINI_API_KEY` in the hosting provider's secret/environment variables.
+- Optional: set `GEMINI_MODEL` to a currently supported Gemini vision model.
+- Start command: `uvicorn app:app --host 0.0.0.0 --port $PORT`
 
-## حدود النسخة الأولية
-هذا نموذج أولي: النموذج قد ينتج هندسة تقريبية أو غير صالحة لبعض التصاميم، ولا يستنتج المقاسات أو أجزاء الملابس المخفية من صورة واحدة. يلزم تدقيق باترون بواسطة مختص، وعينة تجريبية، والتحقق من مقياس الطباعة قبل قص القماش. لا تعتبر ملفات SVG ضماناً لملاءمة أو سلامة المنتج النهائي.
+## Important limitations
+This is not a production-validated pattern drafting system. The current block geometries are simplified foundations. The requested seam allowance is represented as a basic visual guide and is not a true contour-normal offset on complex curves. Specialized pattern engineering, fit validation, nested grading, PDF tiling, and physical toile tests are still required. Never cut final fabric from an untested draft.
