@@ -1,0 +1,22 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Pattern Studio</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="logo">✂</div><div><h1>AI Pattern Studio</h1><p>من صورة الملابس إلى مسودة باترون قابلة للتعديل</p></div></header>
+<main><section class="panel">
+<h2>1. ارفعي صورة القطعة</h2><label class="upload" for="photo"><span>＋</span><b>اختاري صورة الملابس</b><small>يفضل أن تكون القطعة كاملة وواضحة ومن الأمام</small></label><input id="photo" type="file" accept="image/*" hidden>
+<img id="preview" alt="معاينة الصورة" hidden>
+<button id="analyze">حلّل الصورة بالذكاء الاصطناعي</button><div id="status" role="status"></div>
+<div id="analysis" hidden><h2>2. نتيجة التعرف التلقائي</h2><pre id="analysisText"></pre></div>
+</section>
+<section class="panel"><h2>3. القياسات بالسنتيمتر</h2><p class="muted">املئي المتاح منها لتحسين المسودة. الصورة وحدها لا تكشف المقاسات أو الأجزاء المخفية.</p>
+<div class="measurements">
+<label>محيط الصدر<input id="bust" type="number" min="1" placeholder="مثلاً 96"></label>
+<label>محيط الوسط<input id="waist" type="number" min="1"></label>
+<label>محيط الأرداف<input id="hip" type="number" min="1"></label>
+<label>عرض الكتف<input id="shoulder" type="number" min="1"></label>
+<label>طول القطعة<input id="length" type="number" min="1"></label>
+<label>طول الكم<input id="sleeve" type="number" min="1"></label>
+<label>بدل الخياطة (سم)<input id="seam" type="number" min="0" step=".1" value="1"></label>
+</div><button id="generate" disabled>أنشئي ملف الباترون SVG</button>
+<p class="warning">تنبيه: الناتج مسودة مولّدة بالذكاء الاصطناعي وليس باتروناً مضمون الملاءمة. راجعي القياسات، واطبعي بمقياس 100%، واعملي عينة قماش تجريبية قبل قص القماش النهائي.</p>
+</section></main><footer>مفتاح الذكاء الاصطناعي لا يوضع في المتصفح؛ يضاف بأمان في إعدادات الاستضافة.</footer>
+<script src="/static/app.js"></script></body></html>
